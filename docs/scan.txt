@@ -1,0 +1,28 @@
+[1mlumio-diskmap[0m
+
+[1m9.5 GiB[0m [90m/home/ada[0m  (14 files, 21 dirs)
+[36m██████████░░░░░░[0m  62.9% 6.0 GiB   [1mdownloads[0m
+[36m███░░░░░░░░░░░░░[0m  18.9% 1.8 GiB   [1mbackups[0m
+[36m██░░░░░░░░░░░░░░[0m  15.0% 1.4 GiB   [1mprojects[0m
+  [36m█████████░░░░░░░[0m  59.3% 868.0 MiB api
+    [36m████████████████[0m 100.0% 868.0 MiB venv
+    [36m░░░░░░░░░░░░░░░░[0m   0.0% 30.0 KiB  app
+  [36m███████░░░░░░░░░[0m  40.7% 596.0 MiB shop
+    [36m███████████████░[0m  96.0% 572.0 MiB node_modules
+    [36m█░░░░░░░░░░░░░░░[0m   4.0% 24.0 MiB  dist
+    [36m░░░░░░░░░░░░░░░░[0m   0.0% 40.0 KiB  src
+[36m█░░░░░░░░░░░░░░░[0m   3.2% 312.0 MiB [1mlogs[0m
+
+[1mBiggest files[0m
+  [33m5.0 GiB[0m [90m/home/ada/downloads/ubuntu-26.04.iso[0m
+  [33m1.0 GiB[0m [90m/home/ada/downloads/conference-talk.mp4[0m
+  [33m950.0 MiB[0m [90m/home/ada/backups/home-2026-10.tar.zst[0m
+  [33m900.0 MiB[0m [90m/home/ada/backups/home-2025-12.tar.zst[0m
+  [33m780.0 MiB[0m [90m/home/ada/projects/api/venv/lib/python3.11/site-packages/torch/lib/libtorch.so[0m
+
+[1mReclaim candidates[0m[90m (not touched in 300+ days, 8.0 GiB total)[0m
+  [31m5.0 GiB[0m  400d  [90m/home/ada/downloads/ubuntu-26.04.iso[0m
+  [31m1.0 GiB[0m  550d  [90m/home/ada/downloads/conference-talk.mp4[0m
+  [31m900.0 MiB[0m  340d  [90m/home/ada/backups/home-2025-12.tar.zst[0m
+  [31m780.0 MiB[0m  320d  [90m/home/ada/projects/api/venv/lib/python3.11/site-packages/torch/lib/libtorch.so[0m
+  [31m300.0 MiB[0m  500d  [90m/home/ada/logs/app-2026-09.log[0m

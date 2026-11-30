@@ -1,0 +1,69 @@
+# lumio-diskmap
+
+**A fast, scriptable disk usage analyzer.**
+
+One Python file, standard library only. Scan any directory and see where the space went:
+per-directory bars, the biggest files anywhere in the tree, and old files worth reclaiming.
+Export the whole tree as JSON, or gate CI on a size budget.
+
+![diskmap scanning a home directory](docs/scan.png)
+
+[![CI](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-diskmap)](https://github.com/lumiocraft/lumio-diskmap/releases)
+[![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org)
+
+## Why diskmap
+
+Inspired by [ncdu](https://dev.yorhel.nl/ncdu) (21k+ stars with its Zig rewrite), the beloved
+interactive disk browser. diskmap answers the questions ncdu's TUI can't in a pipeline -
+*which files can I delete, and can my CI fail when a folder grows too big?*
+
+| | ncdu | lumio-diskmap |
+|---|---|---|
+| Interface | interactive TUI | non-interactive report, made for scripts |
+| JSON export of the tree | via export mode | first-class `--json` |
+| Old-file reclaim list | no | `--old DAYS` |
+| Biggest files anywhere | no | `--biggest N` |
+| CI size gate | no | `--fail-if-over 2g`, exit codes |
+| Dependencies | C/Zig binary | one Python file, stdlib only |
+
+## Install
+
+```sh
+curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/lumio-diskmap.pyz
+chmod +x lumio-diskmap.pyz
+```
+
+Or copy `diskmap.py`. It is the whole program.
+
+## Usage
+
+```sh
+diskmap ~                          # where did the space go?
+diskmap /var --depth 2 --top 15    # deeper, wider tree
+diskmap ~ --biggest 10             # 10 biggest files anywhere under ~
+diskmap ~ --old 365                # untouched for a year: reclaim candidates
+diskmap ~/repo --exclude node_modules --exclude .git
+diskmap / --one-file-system        # stay on one mount
+diskmap . --json | jq '.children[].size'   # full tree as JSON
+diskmap ./dist --fail-if-over 500m         # CI budget gate (exit 1 over 500 MiB)
+```
+
+Exit codes: `0` fine, `1` over a `--fail-if-over` budget, `2` bad usage.
+Symlinks are never followed or counted twice; unreadable directories are reported as
+skipped, not fatal.
+
+## Development
+
+```sh
+python3 -m unittest discover -s tests   # 13 tests, fixture trees only
+python3 scripts/make_demo.py            # regenerate docs/ captures
+```
+
+The screenshot and GIF in `docs/` are renders of a real `diskmap` run against the synthetic
+disk tree built by `scripts/make_demo.py`.
+
+## License
+
+MIT - see [LICENSE](LICENSE).

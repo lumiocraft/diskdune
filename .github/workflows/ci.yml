@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Compile
+        run: python -m py_compile diskmap.py scripts/make_demo.py tests/test_diskmap.py
+      - name: Tests
+        run: python -m unittest discover -s tests -v
+      - name: CLI smoke
+        run: |
+          python diskmap.py . --no-color | head -3
+          python diskmap.py . --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['size'] > 0"
+          python diskmap.py . --fail-if-over 1 && exit 1 || test $? -eq 1
+      - name: Build single-file pyz
+        run: |
+          mkdir -p build/app
+          cp diskmap.py build/app/__main__.py
+          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-diskmap.pyz
+          python lumio-diskmap.pyz --version

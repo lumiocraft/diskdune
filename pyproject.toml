@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumio-diskmap"
+version = "1.0.0"
+description = "Fast, scriptable disk usage analyzer: tree bars, biggest files, reclaim candidates, JSON export, CI size gates"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [{name = "Lumio"}]
+keywords = ["disk", "usage", "storage", "ncdu", "cli", "sysadmin", "cleanup"]
+
+[project.urls]
+Homepage = "https://github.com/lumiocraft/lumio-diskmap"
+
+[project.scripts]
+diskmap = "diskmap:main"
+
+[tool.setuptools]
+py-modules = ["diskmap"]
