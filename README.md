@@ -6,6 +6,11 @@ One Python file, standard library only. Scan any directory and see where the spa
 per-directory bars, the biggest files anywhere in the tree, and old files worth reclaiming.
 Export the whole tree as JSON, or gate CI on a size budget.
 
+```sh
+curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/lumio-diskmap.pyz && chmod +x lumio-diskmap.pyz
+./lumio-diskmap.pyz ~   # needs only Python 3.9+
+```
+
 ![diskmap scanning a home directory](docs/scan.png)
 
 [![CI](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml)
@@ -33,6 +38,13 @@ interactive disk browser. diskmap answers the questions ncdu's TUI can't in a pi
 ```sh
 curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/lumio-diskmap.pyz
 chmod +x lumio-diskmap.pyz
+```
+
+Verify the download against the checksums published with the release:
+
+```sh
+curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
 Or copy `diskmap.py`. It is the whole program.
@@ -63,6 +75,9 @@ python3 scripts/make_demo.py            # regenerate docs/ captures
 
 The screenshot and GIF in `docs/` are renders of a real `diskmap` run against the synthetic
 disk tree built by `scripts/make_demo.py`.
+
+Contributions are welcome: open an issue first for anything bigger than a bug fix, keep the
+tool dependency-free, and add a test with each change.
 
 ## License
 
