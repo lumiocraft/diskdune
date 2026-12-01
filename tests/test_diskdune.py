@@ -6,7 +6,7 @@ import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import diskmap
+import diskdune
 
 
 def make_tree():
@@ -35,7 +35,7 @@ class TestScan(unittest.TestCase):
         self.root = make_tree()
 
     def test_totals(self):
-        node, big, skipped = diskmap.scan(self.root)
+        node, big, skipped = diskdune.scan(self.root)
         self.assertEqual(node.size, 1000 + 2000 + 50000 + 30000 + 80000 + 200000)
         self.assertEqual(node.files, 6)
         self.assertIn("app", node.children)
@@ -44,12 +44,12 @@ class TestScan(unittest.TestCase):
         self.assertEqual(len(big), 6)
 
     def test_exclude(self):
-        node, big, skipped = diskmap.scan(self.root, excludes=("node_modules",))
-        self.assertNotIn("node_modules", node.children.get("app", diskmap.Node("x")).children)
+        node, big, skipped = diskdune.scan(self.root, excludes=("node_modules",))
+        self.assertNotIn("node_modules", node.children.get("app", diskdune.Node("x")).children)
         self.assertEqual(node.size, 313000)
 
     def test_json_shape(self):
-        node, _, _ = diskmap.scan(self.root)
+        node, _, _ = diskdune.scan(self.root)
         d = node.to_dict()
         self.assertEqual(d["size"], node.size)
         names = [c["path"] for c in d["children"]]
@@ -57,31 +57,31 @@ class TestScan(unittest.TestCase):
 
     def test_missing_dir(self):
         with self.assertRaises(OSError):
-            diskmap.scan("/does/not/exist-anywhere")
+            diskdune.scan("/does/not/exist-anywhere")
 
 
 class TestFormat(unittest.TestCase):
     def test_human(self):
-        self.assertEqual(diskmap.human(512), "512 B")
-        self.assertEqual(diskmap.human(2048), "2.0 KiB")
-        self.assertEqual(diskmap.human(5 * 1024 ** 2), "5.0 MiB")
-        self.assertEqual(diskmap.human(3 * 1024 ** 3), "3.0 GiB")
+        self.assertEqual(diskdune.human(512), "512 B")
+        self.assertEqual(diskdune.human(2048), "2.0 KiB")
+        self.assertEqual(diskdune.human(5 * 1024 ** 2), "5.0 MiB")
+        self.assertEqual(diskdune.human(3 * 1024 ** 3), "3.0 GiB")
 
     def test_parse_size(self):
-        self.assertEqual(diskmap.parse_size("500m"), 500 * 1024 ** 2)
-        self.assertEqual(diskmap.parse_size("2G"), 2 * 1024 ** 3)
-        self.assertEqual(diskmap.parse_size("1024"), 1024)
-        self.assertEqual(diskmap.parse_size("1.5k"), 1536)
+        self.assertEqual(diskdune.parse_size("500m"), 500 * 1024 ** 2)
+        self.assertEqual(diskdune.parse_size("2G"), 2 * 1024 ** 3)
+        self.assertEqual(diskdune.parse_size("1024"), 1024)
+        self.assertEqual(diskdune.parse_size("1.5k"), 1536)
 
     def test_bar(self):
-        self.assertEqual(diskmap.bar(0.0), "░" * 24)
-        self.assertEqual(diskmap.bar(1.0), "█" * 24)
-        self.assertEqual(diskmap.bar(0.5).count("█"), 12)
+        self.assertEqual(diskdune.bar(0.0), "░" * 24)
+        self.assertEqual(diskdune.bar(1.0), "█" * 24)
+        self.assertEqual(diskdune.bar(0.5).count("█"), 12)
 
     def test_age(self):
         now = time.time()
-        self.assertEqual(diskmap.age_days(now - 400 * 86400, now), 400)
-        self.assertEqual(diskmap.age_days(now + 1000, now), 0)
+        self.assertEqual(diskdune.age_days(now - 400 * 86400, now), 400)
+        self.assertEqual(diskdune.age_days(now + 1000, now), 0)
 
 
 class TestCli(unittest.TestCase):
@@ -89,23 +89,23 @@ class TestCli(unittest.TestCase):
         self.root = make_tree()
 
     def test_basic_run(self):
-        self.assertEqual(diskmap.main([self.root, "--no-color"]), 0)
+        self.assertEqual(diskdune.main([self.root, "--no-color"]), 0)
 
     def test_json(self):
-        self.assertEqual(diskmap.main([self.root, "--json"]), 0)
+        self.assertEqual(diskdune.main([self.root, "--json"]), 0)
 
     def test_biggest_and_old(self):
-        self.assertEqual(diskmap.main([self.root, "--no-color", "--biggest", "3",
+        self.assertEqual(diskdune.main([self.root, "--no-color", "--biggest", "3",
                                        "--old", "365", "--depth", "2"]), 0)
 
     def test_fail_if_over(self):
-        self.assertEqual(diskmap.main([self.root, "--no-color", "--fail-if-over", "100k"]), 1)
-        self.assertEqual(diskmap.main([self.root, "--no-color", "--fail-if-over", "10m"]), 0)
-        self.assertEqual(diskmap.main([self.root, "--fail-if-over", "bogus"]), 2)
+        self.assertEqual(diskdune.main([self.root, "--no-color", "--fail-if-over", "100k"]), 1)
+        self.assertEqual(diskdune.main([self.root, "--no-color", "--fail-if-over", "10m"]), 0)
+        self.assertEqual(diskdune.main([self.root, "--fail-if-over", "bogus"]), 2)
 
     def test_render_old_flags_aged_files(self):
-        node, big, _ = diskmap.scan(self.root)
-        lines = diskmap.render_old(big, diskmap.Palette(False), 5, 365, time.time())
+        node, big, _ = diskdune.scan(self.root)
+        lines = diskdune.render_old(big, diskdune.Palette(False), 5, 365, time.time())
         text = "\n".join(lines)
         self.assertIn("800d", text)
         self.assertIn("old.log", text)
@@ -116,12 +116,12 @@ class AccentColorTest(unittest.TestCase):
     """The highlight color is amber; blue, purple and cyan ANSI codes are never used."""
 
     def test_accent_is_amber(self):
-        self.assertEqual(diskmap.Palette(True).accent("x"), "\x1b[1;33mx\x1b[0m")
-        self.assertEqual(diskmap.Palette(False).accent("x"), "x")
-        self.assertFalse(hasattr(diskmap.Palette, "cyan"))
+        self.assertEqual(diskdune.Palette(True).accent("x"), "\x1b[1;33mx\x1b[0m")
+        self.assertEqual(diskdune.Palette(False).accent("x"), "x")
+        self.assertFalse(hasattr(diskdune.Palette, "cyan"))
 
     def test_no_blue_family_codes_in_source(self):
-        with open(diskmap.__file__, encoding="utf-8") as fh:
+        with open(diskdune.__file__, encoding="utf-8") as fh:
             src = fh.read()
         self.assertIsNone(re.search(r'_(?:w|wrap)\("(?:34|35|36|94|95|96)"', src))
 
@@ -139,7 +139,7 @@ class TestGateValidationAndRoots(unittest.TestCase):
         out, err = io.StringIO(), io.StringIO()
         with redirect_stdout(out), redirect_stderr(err):
             try:
-                rc = diskmap.main(argv)
+                rc = diskdune.main(argv)
             except SystemExit as exc:
                 rc = exc.code if isinstance(exc.code, int) else 1
         self.assertNotIn("Traceback", err.getvalue())
@@ -193,7 +193,7 @@ class TestGateValidationAndRoots(unittest.TestCase):
         from contextlib import redirect_stdout
         buf = io.StringIO()
         with redirect_stdout(buf):
-            rc = diskmap.main(["--json", d])
+            rc = diskdune.main(["--json", d])
         self.assertEqual(rc, 0)
         data = j.loads(buf.getvalue())
         self.assertGreaterEqual(data["skipped"], 1)

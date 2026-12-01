@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-diskmap: a fast, scriptable disk usage analyzer.
+"""lumio-diskdune: a fast, scriptable disk usage analyzer.
 
 Scans a directory tree, shows where the space went (per-directory bars,
 biggest files, old-file reclaim candidates) and exports the full tree as
@@ -200,10 +200,10 @@ def parse_size(text):
 
 def main(argv=None):
     p = argparse.ArgumentParser(
-        prog="diskmap",
+        prog="diskdune",
         description="Fast, scriptable disk usage analyzer: tree bars, biggest "
                     "files, old-file reclaim candidates, JSON export, CI gates.")
-    p.add_argument("--version", action="version", version="diskmap " + VERSION)
+    p.add_argument("--version", action="version", version="diskdune " + VERSION)
     p.add_argument("path", nargs="?", default=".", help="directory to scan")
     p.add_argument("--top", type=int, default=10, help="rows per directory level")
     p.add_argument("--depth", type=int, default=1, help="tree levels to expand")
@@ -222,14 +222,14 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     if not os.path.isdir(args.path):
-        print("diskmap: %s is not a directory" % args.path, file=sys.stderr)
+        print("diskdune: %s is not a directory" % args.path, file=sys.stderr)
         return 2
     limit = None
     if args.fail_if_over is not None:
         try:
             limit = parse_size(args.fail_if_over)
         except (ValueError, IndexError, OverflowError):
-            print("diskmap: cannot parse --fail-if-over %r (want e.g. 500m, 2g)"
+            print("diskdune: cannot parse --fail-if-over %r (want e.g. 500m, 2g)"
                   % args.fail_if_over, file=sys.stderr)
             return 2
 
@@ -237,7 +237,7 @@ def main(argv=None):
         node, big_files, skipped = scan(args.path, tuple(args.exclude),
                                         args.one_file_system)
     except OSError as exc:
-        print("diskmap: cannot scan %s: %s" % (args.path, exc), file=sys.stderr)
+        print("diskdune: cannot scan %s: %s" % (args.path, exc), file=sys.stderr)
         return 2
     now = time.time()
 
@@ -247,8 +247,8 @@ def main(argv=None):
         print(json.dumps(out, indent=2))
     else:
         tty = sys.stdout.isatty() if hasattr(sys.stdout, "isatty") else False
-        pal = Palette(args.color and (tty or os.environ.get("DISKMAP_FORCE_COLOR") == "1"))
-        lines = [pal.bold("lumio-diskmap"), ""]
+        pal = Palette(args.color and (tty or os.environ.get("DISKDUNE_FORCE_COLOR") == "1"))
+        lines = [pal.bold("lumio-diskdune"), ""]
         lines += render_tree(node, pal, args.top, args.depth)
         if args.biggest:
             lines.append("")
@@ -265,7 +265,7 @@ def main(argv=None):
     if limit is not None:
         if node.size > limit:
             if not args.json:
-                print("diskmap: %s over limit %s" %
+                print("diskdune: %s over limit %s" %
                       (human(node.size), human(limit)), file=sys.stderr)
             return 1
     return 0

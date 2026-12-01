@@ -1,4 +1,4 @@
-# lumio-diskmap
+# lumio-diskdune
 
 **A fast, scriptable disk usage analyzer.**
 
@@ -7,24 +7,24 @@ per-directory bars, the biggest files anywhere in the tree, and old files worth 
 Export the whole tree as JSON, or gate CI on a size budget.
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/lumio-diskmap.pyz && chmod +x lumio-diskmap.pyz
-./lumio-diskmap.pyz ~   # needs only Python 3.9+
+curl -LO https://github.com/lumiocraft/lumio-diskdune/releases/latest/download/lumio-diskdune.pyz && chmod +x lumio-diskdune.pyz
+./lumio-diskdune.pyz ~   # needs only Python 3.9+
 ```
 
-![diskmap scanning a home directory](docs/scan.png)
+![diskdune scanning a home directory](docs/scan.png)
 
-[![CI](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-diskmap?color=d97706)](https://github.com/lumiocraft/lumio-diskmap/releases)
+[![CI](https://github.com/lumiocraft/lumio-diskdune/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-diskdune/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-diskdune?color=d97706)](https://github.com/lumiocraft/lumio-diskdune/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
-## Why diskmap
+## Why diskdune
 
 Inspired by [ncdu](https://dev.yorhel.nl/ncdu) (21k+ stars with its Zig rewrite), the beloved
-interactive disk browser. diskmap answers the questions ncdu's TUI can't in a pipeline -
+interactive disk browser. diskdune answers the questions ncdu's TUI can't in a pipeline -
 *which files can I delete, and can my CI fail when a folder grows too big?*
 
-| | ncdu | lumio-diskmap |
+| | ncdu | lumio-diskdune |
 |---|---|---|
 | Interface | interactive TUI | non-interactive report, made for scripts |
 | JSON export of the tree | via export mode | first-class `--json` |
@@ -36,30 +36,30 @@ interactive disk browser. diskmap answers the questions ncdu's TUI can't in a pi
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/lumio-diskmap.pyz
-chmod +x lumio-diskmap.pyz
+curl -LO https://github.com/lumiocraft/lumio-diskdune/releases/latest/download/lumio-diskdune.pyz
+chmod +x lumio-diskdune.pyz
 ```
 
 Verify the download against the checksums published with the release:
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/SHA256SUMS.txt
+curl -LO https://github.com/lumiocraft/lumio-diskdune/releases/latest/download/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
-Or copy `diskmap.py`. It is the whole program.
+Or copy `diskdune.py`. It is the whole program.
 
 ## Usage
 
 ```sh
-diskmap ~                          # where did the space go?
-diskmap /var --depth 2 --top 15    # deeper, wider tree
-diskmap ~ --biggest 10             # 10 biggest files anywhere under ~
-diskmap ~ --old 365                # untouched for a year: reclaim candidates
-diskmap ~/repo --exclude node_modules --exclude .git
-diskmap / --one-file-system        # stay on one mount
-diskmap . --json | jq '.children[].size'   # full tree as JSON
-diskmap ./dist --fail-if-over 500m         # CI budget gate (exit 1 over 500 MiB)
+diskdune ~                          # where did the space go?
+diskdune /var --depth 2 --top 15    # deeper, wider tree
+diskdune ~ --biggest 10             # 10 biggest files anywhere under ~
+diskdune ~ --old 365                # untouched for a year: reclaim candidates
+diskdune ~/repo --exclude node_modules --exclude .git
+diskdune / --one-file-system        # stay on one mount
+diskdune . --json | jq '.children[].size'   # full tree as JSON
+diskdune ./dist --fail-if-over 500m         # CI budget gate (exit 1 over 500 MiB)
 ```
 
 Exit codes: `0` fine, `1` over a `--fail-if-over` budget, `2` bad usage, a missing or
@@ -82,7 +82,7 @@ python3 -m unittest discover -s tests   # 19 tests, fixture trees only
 python3 scripts/make_demo.py            # regenerate docs/ captures
 ```
 
-The screenshot and GIF in `docs/` are renders of a real `diskmap` run against the synthetic
+The screenshot and GIF in `docs/` are renders of a real `diskdune` run against the synthetic
 disk tree built by `scripts/make_demo.py`.
 
 Contributions are welcome: open an issue first for anything bigger than a bug fix, keep the

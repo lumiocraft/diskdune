@@ -15,17 +15,17 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - name: Compile
-        run: python -m py_compile diskmap.py scripts/make_demo.py tests/test_diskmap.py
+        run: python -m py_compile diskdune.py scripts/make_demo.py tests/test_diskdune.py
       - name: Tests
         run: python -m unittest discover -s tests -v
       - name: CLI smoke
         run: |
-          python diskmap.py . --no-color | head -3
-          python diskmap.py . --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['size'] > 0"
-          python diskmap.py . --fail-if-over 1 && exit 1 || test $? -eq 1
+          python diskdune.py . --no-color | head -3
+          python diskdune.py . --json | python -c "import json,sys; d=json.load(sys.stdin); assert d['size'] > 0"
+          python diskdune.py . --fail-if-over 1 && exit 1 || test $? -eq 1
       - name: Build single-file pyz
         run: |
           mkdir -p build/app
-          cp diskmap.py build/app/__main__.py
-          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-diskmap.pyz
-          python lumio-diskmap.pyz --version
+          cp diskdune.py build/app/__main__.py
+          python -m zipapp build/app -p "/usr/bin/env python3" -o lumio-diskdune.pyz
+          python lumio-diskdune.pyz --version

@@ -1,11 +1,11 @@
-"""Build a realistic fake project disk and capture a real diskmap run."""
+"""Build a realistic fake project disk and capture a real diskdune run."""
 import os, random, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 random.seed(11)
 
 def main():
-    root = tempfile.mkdtemp(prefix="diskmap-demo-")
+    root = tempfile.mkdtemp(prefix="diskdune-demo-")
     def w(rel, size, age=0):
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -29,8 +29,8 @@ def main():
     w("backups/home-2026-10.tar.zst", 950 * 1024**2, 40)
     w("logs/app-2026-09.log", 300 * 1024**2, 500)
     w("logs/app-current.log", 12 * 1024**2, 0)
-    env = dict(os.environ, DISKMAP_FORCE_COLOR="1")
-    out = subprocess.run([sys.executable, os.path.join(ROOT, "diskmap.py"), root,
+    env = dict(os.environ, DISKDUNE_FORCE_COLOR="1")
+    out = subprocess.run([sys.executable, os.path.join(ROOT, "diskdune.py"), root,
                           "--depth", "2", "--top", "6", "--biggest", "5", "--old", "300"],
                          env=env, capture_output=True, text=True)
     with open(os.path.join(ROOT, "docs", "scan.txt"), "w") as fh:
