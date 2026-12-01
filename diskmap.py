@@ -8,6 +8,7 @@ JSON for dashboards and CI gates. Standard library only, Python 3.9+.
 import argparse
 import fnmatch
 import json
+import math
 import os
 import sys
 import time
@@ -46,11 +47,9 @@ def scan(root, excludes=(), one_file_system=False, progress=None):
     root_node = Node(root)
     big_files = []
     skipped = 0
-    try:
-        root_dev = os.stat(root).st_dev
-    except OSError as exc:
-        raise SystemExit("diskmap: %s" % exc)
+    root_dev = os.stat(root).st_dev
 
+    list(os.scandir(root))  # the root itself must be listable; OSError propagates
     stack = [(root, root_node)]
     while stack:
         path, node = stack.pop()
@@ -71,6 +70,7 @@ def scan(root, excludes=(), one_file_system=False, progress=None):
                 continue
             full = os.path.join(path, name)
             if entry.is_symlink():
+                skipped += 1
                 continue
             if entry.is_dir(follow_symlinks=False):
                 if one_file_system and st.st_dev != root_dev:
@@ -187,9 +187,15 @@ def render_old(big_files, pal, n, min_days, now):
 def parse_size(text):
     units = {"k": 1024, "m": 1024 ** 2, "g": 1024 ** 3, "t": 1024 ** 4}
     text = text.strip().lower()
+    if not text:
+        raise ValueError("empty size")
     if text[-1:] in units:
-        return int(float(text[:-1]) * units[text[-1]])
-    return int(text)
+        value = float(text[:-1]) * units[text[-1]]
+    else:
+        value = float(text)
+    if not math.isfinite(value) or value < 0:
+        raise ValueError("size must be a finite number >= 0")
+    return int(value)
 
 
 def main(argv=None):
@@ -215,8 +221,24 @@ def main(argv=None):
     p.add_argument("--no-color", dest="color", action="store_false")
     args = p.parse_args(argv)
 
-    node, big_files, skipped = scan(args.path, tuple(args.exclude),
-                                    args.one_file_system)
+    if not os.path.isdir(args.path):
+        print("diskmap: %s is not a directory" % args.path, file=sys.stderr)
+        return 2
+    limit = None
+    if args.fail_if_over is not None:
+        try:
+            limit = parse_size(args.fail_if_over)
+        except (ValueError, IndexError, OverflowError):
+            print("diskmap: cannot parse --fail-if-over %r (want e.g. 500m, 2g)"
+                  % args.fail_if_over, file=sys.stderr)
+            return 2
+
+    try:
+        node, big_files, skipped = scan(args.path, tuple(args.exclude),
+                                        args.one_file_system)
+    except OSError as exc:
+        print("diskmap: cannot scan %s: %s" % (args.path, exc), file=sys.stderr)
+        return 2
     now = time.time()
 
     if args.json:
@@ -240,13 +262,7 @@ def main(argv=None):
                                  % (skipped, "y" if skipped == 1 else "ies")))
         print("\n".join(lines))
 
-    if args.fail_if_over:
-        try:
-            limit = parse_size(args.fail_if_over)
-        except (ValueError, IndexError):
-            print("diskmap: cannot parse --fail-if-over %r" % args.fail_if_over,
-                  file=sys.stderr)
-            return 2
+    if limit is not None:
         if node.size > limit:
             if not args.json:
                 print("diskmap: %s over limit %s" %

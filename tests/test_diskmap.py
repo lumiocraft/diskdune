@@ -55,7 +55,7 @@ class TestScan(unittest.TestCase):
         self.assertTrue(any(p.endswith("data") for p in names))
 
     def test_missing_dir(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(OSError):
             diskmap.scan("/does/not/exist-anywhere")
 
 
@@ -113,3 +113,72 @@ class TestCli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGateValidationAndRoots(unittest.TestCase):
+    """The budget gate and root validation fail loudly, never silently."""
+
+    def run_cli(self, argv):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                rc = diskmap.main(argv)
+            except SystemExit as exc:
+                rc = exc.code if isinstance(exc.code, int) else 1
+        self.assertNotIn("Traceback", err.getvalue())
+        return rc, out.getvalue(), err.getvalue()
+
+    def test_missing_root_is_usage_error_exit_2(self):
+        rc, _, err = self.run_cli(["/does/not/exist-anywhere"])
+        self.assertEqual(rc, 2)
+        self.assertIn("not a directory", err)
+
+    def test_unreadable_root_is_exit_2_not_a_zero_size_pass(self):
+        import shutil
+        import stat
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("root can read anything")
+        d = tempfile.mkdtemp()
+        os.chmod(d, 0)
+        try:
+            rc, _, _ = self.run_cli([d])
+            self.assertEqual(rc, 2)
+        finally:
+            os.chmod(d, stat.S_IRWXU)
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_empty_gate_value_is_rejected(self):
+        rc, _, err = self.run_cli(["--fail-if-over", "", "."])
+        self.assertEqual(rc, 2)
+        self.assertIn("--fail-if-over", err)
+
+    def test_invalid_negative_and_nonfinite_gates_rejected(self):
+        for bad in ("abc", "-5", "nan", "inf", "-inf", "1e500g", "1.5.2"):
+            rc, _, _ = self.run_cli(["--fail-if-over", bad, "."])
+            self.assertEqual(rc, 2, bad)
+
+    def test_valid_gate_still_works_both_ways(self):
+        rc, _, _ = self.run_cli(["--fail-if-over", "900t", "."])
+        self.assertEqual(rc, 0)
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "blob"), "wb") as fh:
+            fh.write(b"x" * 4096)
+        rc, _, _ = self.run_cli(["--fail-if-over", "1k", d])
+        self.assertEqual(rc, 1)  # budget overrun is 1, usage errors are 2
+
+    def test_symlinks_count_as_skipped(self):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "real"), "w") as fh:
+            fh.write("data")
+        os.symlink("real", os.path.join(d, "lnk"))
+        import io
+        import json as j
+        from contextlib import redirect_stdout
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = diskmap.main(["--json", d])
+        self.assertEqual(rc, 0)
+        data = j.loads(buf.getvalue())
+        self.assertGreaterEqual(data["skipped"], 1)
