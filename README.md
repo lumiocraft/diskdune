@@ -14,9 +14,9 @@ curl -LO https://github.com/lumiocraft/lumio-diskmap/releases/latest/download/lu
 ![diskmap scanning a home directory](docs/scan.png)
 
 [![CI](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-diskmap/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-diskmap)](https://github.com/lumiocraft/lumio-diskmap/releases)
+[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-diskmap?color=d97706)](https://github.com/lumiocraft/lumio-diskmap/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org)
+[![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
 ## Why diskmap
 
