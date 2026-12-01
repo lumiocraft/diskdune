@@ -1,4 +1,4 @@
-# lumio-diskdune
+# diskdune
 
 **A fast, scriptable disk usage analyzer.**
 
@@ -7,14 +7,14 @@ per-directory bars, the biggest files anywhere in the tree, and old files worth 
 Export the whole tree as JSON, or gate CI on a size budget.
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-diskdune/releases/latest/download/lumio-diskdune.pyz && chmod +x lumio-diskdune.pyz
-./lumio-diskdune.pyz ~   # needs only Python 3.9+
+curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/diskdune.pyz && chmod +x diskdune.pyz
+./diskdune.pyz ~   # needs only Python 3.9+
 ```
 
 ![diskdune scanning a home directory](docs/scan.png)
 
-[![CI](https://github.com/lumiocraft/lumio-diskdune/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-diskdune/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/lumio-diskdune?color=d97706)](https://github.com/lumiocraft/lumio-diskdune/releases)
+[![CI](https://github.com/lumiocraft/diskdune/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/diskdune/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/lumiocraft/diskdune?color=d97706)](https://github.com/lumiocraft/diskdune/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
@@ -24,7 +24,7 @@ Inspired by [ncdu](https://dev.yorhel.nl/ncdu) (21k+ stars with its Zig rewrite)
 interactive disk browser. diskdune answers the questions ncdu's TUI can't in a pipeline -
 *which files can I delete, and can my CI fail when a folder grows too big?*
 
-| | ncdu | lumio-diskdune |
+| | ncdu | diskdune |
 |---|---|---|
 | Interface | interactive TUI | non-interactive report, made for scripts |
 | JSON export of the tree | via export mode | first-class `--json` |
@@ -36,14 +36,14 @@ interactive disk browser. diskdune answers the questions ncdu's TUI can't in a p
 ## Install
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-diskdune/releases/latest/download/lumio-diskdune.pyz
-chmod +x lumio-diskdune.pyz
+curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/diskdune.pyz
+chmod +x diskdune.pyz
 ```
 
 Verify the download against the checksums published with the release:
 
 ```sh
-curl -LO https://github.com/lumiocraft/lumio-diskdune/releases/latest/download/SHA256SUMS.txt
+curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/SHA256SUMS.txt
 sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 

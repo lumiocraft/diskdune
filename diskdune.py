@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""lumio-diskdune: a fast, scriptable disk usage analyzer.
+"""diskdune: a fast, scriptable disk usage analyzer.
 
 Scans a directory tree, shows where the space went (per-directory bars,
 biggest files, old-file reclaim candidates) and exports the full tree as
@@ -248,7 +248,7 @@ def main(argv=None):
     else:
         tty = sys.stdout.isatty() if hasattr(sys.stdout, "isatty") else False
         pal = Palette(args.color and (tty or os.environ.get("DISKDUNE_FORCE_COLOR") == "1"))
-        lines = [pal.bold("lumio-diskdune"), ""]
+        lines = [pal.bold("diskdune"), ""]
         lines += render_tree(node, pal, args.top, args.depth)
         if args.biggest:
             lines.append("")
