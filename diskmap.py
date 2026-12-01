@@ -13,7 +13,7 @@ import os
 import sys
 import time
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 
 class Node:
@@ -124,7 +124,7 @@ class Palette:
     def red(self, t): return self._w("31", t)
     def yellow(self, t): return self._w("33", t)
     def green(self, t): return self._w("32", t)
-    def cyan(self, t): return self._w("36", t)
+    def accent(self, t): return self._w("1;33", t)
     def dim(self, t): return self._w("90", t)
     def bold(self, t): return self._w("1", t)
 
@@ -150,7 +150,7 @@ def render_tree(node, pal, top, depth):
             name = os.path.basename(child.path) or child.path
             lines.append("%s%s %5.1f%% %-9s %s" % (
                 "  " * level,
-                pal.cyan(bar(frac, 16)), share, human(child.size),
+                pal.accent(bar(frac, 16)), share, human(child.size),
                 pal.bold(name) if level == 0 else name))
             if child.children and level < depth:
                 walk(child, prefix + "  ", level + 1)

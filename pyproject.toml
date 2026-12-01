@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lumio-diskmap"
-version = "1.0.0"
+version = "1.0.1"
 description = "Fast, scriptable disk usage analyzer: tree bars, biggest files, reclaim candidates, JSON export, CI size gates"
 readme = "README.md"
 license = {text = "MIT"}
