@@ -7,21 +7,19 @@ per-directory bars, the biggest files anywhere in the tree, and old files worth 
 Export the whole tree as JSON, or gate CI on a size budget.
 
 ```sh
-curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/diskdune.pyz && chmod +x diskdune.pyz
-./diskdune.pyz ~   # needs only Python 3.9+
+curl -LO https://raw.githubusercontent.com/lumiocraft/diskdune/main/diskdune.py
+python3 diskdune.py ~   # needs only Python 3.9+
 ```
 
 ![diskdune scanning a home directory](docs/scan.png)
 
 [![CI](https://github.com/lumiocraft/diskdune/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/diskdune/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/lumiocraft/diskdune?color=d97706)](https://github.com/lumiocraft/diskdune/releases)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![python: 3.9+](https://img.shields.io/badge/python-3.9%2B-d97706.svg)](https://www.python.org)
 
 ## Why diskdune
 
-Inspired by [ncdu](https://dev.yorhel.nl/ncdu) (21k+ stars with its Zig rewrite), the beloved
-interactive disk browser. diskdune answers the questions ncdu's TUI can't in a pipeline -
+Inspired by [ncdu](https://dev.yorhel.nl/ncdu), the beloved interactive disk browser. diskdune answers the questions ncdu's TUI can't in a pipeline -
 *which files can I delete, and can my CI fail when a folder grows too big?*
 
 | | ncdu | diskdune |
@@ -35,19 +33,14 @@ interactive disk browser. diskdune answers the questions ncdu's TUI can't in a p
 
 ## Install
 
-```sh
-curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/diskdune.pyz
-chmod +x diskdune.pyz
-```
-
-Verify the download against the checksums published with the release:
+diskdune is one file. Download `diskdune.py` and run it with Python 3.9+:
 
 ```sh
-curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/SHA256SUMS.txt
-sha256sum -c SHA256SUMS.txt --ignore-missing
+curl -LO https://raw.githubusercontent.com/lumiocraft/diskdune/main/diskdune.py
+python3 diskdune.py --help
 ```
 
-Or copy `diskdune.py`. It is the whole program.
+Or clone the repo and run `python3 diskdune.py` from it.
 
 ## Usage
 
