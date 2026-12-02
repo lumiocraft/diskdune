@@ -9,7 +9,7 @@ description = "Fast, scriptable disk usage analyzer: tree bars, biggest files, r
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"
-authors = [{name = "Lumio"}]
+authors = [{name = "Lumiocraft"}]
 keywords = ["disk", "usage", "storage", "ncdu", "cli", "sysadmin", "cleanup"]
 
 [project.urls]
