@@ -33,11 +33,19 @@ Inspired by [ncdu](https://dev.yorhel.nl/ncdu), the beloved interactive disk bro
 
 ## Install
 
-diskdune is one file. Download `diskdune.py` and run it with Python 3.9+:
+diskdune is one file. Download `diskdune.pyz` from the [latest release](https://github.com/lumiocraft/diskdune/releases/latest) and run it with Python 3.9+:
 
 ```sh
-curl -LO https://raw.githubusercontent.com/lumiocraft/diskdune/main/diskdune.py
-python3 diskdune.py --help
+curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/diskdune.pyz
+chmod +x diskdune.pyz
+./diskdune.pyz --help
+```
+
+Verify the download against the checksums published with the release:
+
+```sh
+curl -LO https://github.com/lumiocraft/diskdune/releases/latest/download/SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
 Or clone the repo and run `python3 diskdune.py` from it.
@@ -71,7 +79,7 @@ How it counts, and its limits:
 ## Development
 
 ```sh
-python3 -m unittest discover -s tests   # 19 tests, fixture trees only
+python3 -m unittest discover -s tests   # 21 tests, fixture trees only
 python3 scripts/make_demo.py            # regenerate docs/ captures
 ```
 

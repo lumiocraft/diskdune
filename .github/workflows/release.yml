@@ -1,0 +1,28 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Build the single-file pyz
+        run: |
+          mkdir -p dist/app
+          cp diskdune.py dist/app/__main__.py
+          python -m zipapp dist/app -p "/usr/bin/env python3" -o dist/diskdune.pyz
+          python dist/diskdune.pyz --version
+          (cd dist && sha256sum diskdune.pyz > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/diskdune.pyz
+            dist/SHA256SUMS.txt
